@@ -23,11 +23,14 @@
 
   // Get current track info from Spotify's web player
   function getCurrentTrack() {
-    // Method 1: Now playing bar (most reliable)
-    const nowPlayingBar = document.querySelector('[data-testid="now-playing-widget"]');
+    // Method 1: Now playing widget (most reliable)
+    // Spotify renamed it to "now-playing-widget-v2" and links are now
+    // locale-prefixed (e.g. "/intl-fr/artist/..."), so match "/artist/" anywhere.
+    const nowPlayingBar = document.querySelector('[data-testid="now-playing-widget-v2"]') ||
+                          document.querySelector('[data-testid="now-playing-widget"]');
     if (nowPlayingBar) {
       const trackLink = nowPlayingBar.querySelector('a[data-testid="context-item-link"]');
-      const artistLinks = nowPlayingBar.querySelectorAll('a[href^="/artist"]');
+      const artistLinks = nowPlayingBar.querySelectorAll('a[href*="/artist/"]');
 
       if (trackLink && artistLinks.length > 0) {
         return {
@@ -39,7 +42,8 @@
 
     // Method 2: Footer player
     const trackName = document.querySelector('[data-testid="context-item-link"]');
-    const artistName = document.querySelector('[data-testid="context-item-info-subtitles"] a');
+    const artistName = document.querySelector('[data-testid="now-playing-widget-v2-byline"] a') ||
+                       document.querySelector('[data-testid="context-item-info-subtitles"] a');
 
     if (trackName && artistName) {
       return {
@@ -52,8 +56,8 @@
     const playerFooter = document.querySelector('[data-testid="now-playing-bar"]') ||
                          document.querySelector('.now-playing-bar');
     if (playerFooter) {
-      const track = playerFooter.querySelector('a[href^="/track"], a[href^="/album"]');
-      const artist = playerFooter.querySelector('a[href^="/artist"]');
+      const track = playerFooter.querySelector('a[href*="/track/"], a[href*="/album/"]');
+      const artist = playerFooter.querySelector('a[href*="/artist/"]');
 
       if (track && artist) {
         return {
